@@ -57,6 +57,7 @@ js/story/endings.js     四个结局文本 + 史实注记 HISTORICAL_NOTES
 .nojekyll               跳过 Jekyll 构建（GitHub Pages 用）
 .gitignore              忽略验收脚本的临时产物
 tools/                  静态检查、发布脚本与无头自动试玩（见下）
+tools/push_api.py       没有 git 时用 REST API 整份发布（见「部署到 GitHub Pages」）
 ```
 
 ## 分支结构
@@ -110,7 +111,7 @@ powershell -ExecutionPolicy Bypass -File tools\run_selftest.ps1
 
 1. 仓库：<https://github.com/guozichang2007/Jeanne-dArc>（免费账号的**私有仓库不能开 Pages**，
    必须是 Public）。换个名字也行，只要把下面命令里的 `-Repo` 一起改掉。
-2. 把文件推上去，三选一：
+2. 把文件推上去，四选一：
    - **网页上传**（零安装）：仓库页 `Add file` → `Upload files`，把 `index.html`、`css/`、`js/`、
      `README.md`、`tools/` 与隐藏文件 `.nojekyll`、`.gitignore` 一起拖进浏览器，提交到 `main`
      （拖文件夹会保留目录结构；`.nojekyll` / `.gitignore` 在资源管理器里默认隐藏，需要先勾上
@@ -119,6 +120,10 @@ powershell -ExecutionPolicy Bypass -File tools\run_selftest.ps1
    - **命令行**：先 `winget install --id Git.Git -e --source winget`，再
      `powershell -ExecutionPolicy Bypass -File tools\deploy.ps1`（首次 push 会弹窗，
      在浏览器里授权一次 GitHub 即可，不用手动建 token）；
+   - **不装 git（纯 API）**：`python tools/push_api.py D:\ghtoken.txt`。需要一个
+     fine-grained token，`Repository access` 只勾本仓库、`Repository permissions` 只给
+     `Contents: Read and write`；token 写在文件里、由脚本自己读，不要放进命令行参数
+     （会留在 shell 历史里）。这是「整份覆盖」式发布，不依赖 git 二进制；
    - **GitHub Desktop**：`Add local repository` 选本目录 → `Publish repository`（取消勾选 private）。
 3. 仓库 `Settings` → `Pages`：Source 选 `Deploy from a branch`，Branch `main`，Folder `/ (root)`，Save。
 4. 等 1–2 分钟，打开 <https://guozichang2007.github.io/Jeanne-dArc/>。
