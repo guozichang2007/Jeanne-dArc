@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>立绘 · 拼贴纸片检查</title>
+<style>
+  body{margin:0;background:#0c0d0f;color:#c9c2b0;font:13px/1.5 "Segoe UI",system-ui,sans-serif}
+  h1{font-size:14px;letter-spacing:.14em;padding:10px 14px;margin:0;border-bottom:1px solid #22242a}
+  #grid{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+  figure{margin:0;width:232px;background:linear-gradient(#15171a,#0a0b0d);border:1px solid #22242a}
+  canvas{width:232px;height:363px;display:block}
+  figcaption{font-size:11px;text-align:center;padding:2px;color:#8d8677}
+  #result{white-space:pre-wrap;padding:8px 14px;font-family:Consolas,monospace;color:#8fbf8f}
+</style>
+</head>
+<body>
+<h1>立绘 · 拼贴纸片（460×720，缩 0.5）</h1>
+<div id="grid"></div>
+<div id="result">PENDING</div>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const kinds = ['gilles', 'jeanne', 'lahire', 'dunois', 'alencon', 'charles',
+    'gelu', 'prelati', 'blanchet', 'bishop', 'duke', 'ferron',
+    'inquisitor', 'promoter', 'catherine', 'marie', 'child', 'guard', 'crowd'];
+  const grid = document.getElementById('grid');
+  const errs = [];
+  kinds.forEach(function (k) {
+    const fig = document.createElement('figure');
+    const cv = document.createElement('canvas');
+    cv.width = 460; cv.height = 720;
+    const cap = document.createElement('figcaption');
+    cap.textContent = k;
+    fig.appendChild(cv); fig.appendChild(cap);
+    grid.appendChild(fig);
+    try {
+      if (typeof Art === 'undefined') throw new Error('Art 未加载');
+      Art.drawSprite(cv, k);
+      const ctx = cv.getContext('2d');
+      const d = ctx.getImageData(100, 260, 260, 380).data;
+      let lit = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 8) lit++;
+      if (lit < 800) throw new Error('几乎空白 lit=' + lit);
+      cap.textContent = k + ' · ' + lit;
+    } catch (e) {
+      errs.push(k + ': ' + e.message);
+      cap.textContent = k + ' · ERROR';
+    }
+  });
+  document.getElementById('result').textContent =
+    errs.length ? 'SPRITES_FAIL ' + errs.join(' | ') : 'SPRITES_OK ' + kinds.length;
+})();
+</script>
+</body>
+</html>

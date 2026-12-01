@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>立绘 · 单张大图检查</title>
+<style>
+  body{margin:0;background:#101113}
+  .row{display:flex;gap:0}
+  canvas{width:460px;height:720px;display:block;background:linear-gradient(#16181b,#0b0c0e)}
+</style>
+</head>
+<body>
+<div class="row" id="row"></div>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  const kinds = (location.hash || '#gilles,jeanne,bishop').slice(1).split(',');
+  const row = document.getElementById('row');
+  kinds.forEach(function (k) {
+    const cv = document.createElement('canvas');
+    cv.width = 460; cv.height = 720;
+    row.appendChild(cv);
+    try { Art.drawSprite(cv, k); } catch (e) { console.error(k, e); }
+  });
+  document.title = 'done';
+})();
+</script>
+</body>
+</html>

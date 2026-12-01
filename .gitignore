@@ -1,0 +1,11 @@
+# 自动化验收的临时产物（tools/run_selftest.ps1 生成）
+tools/__pycache__/
+selftest_*.html
+selftest_*.err.txt
+tmp_selftest_*/
+*.pyc
+
+# 编辑器 / 系统
+.vscode/
+Thumbs.db
+desktop.ini
