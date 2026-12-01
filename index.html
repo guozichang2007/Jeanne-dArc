@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cendre et étendard — Gilles de Rais</title>
+<meta name="description" content="一部纯前端的双语视觉小说：以吉尔·德·雷的视角，从 1429 年的希农走到 1440 年的南特。Roman visuel bilingue, cent pour cent statique.">
+<meta name="theme-color" content="#0a0806">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cendre et étendard">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cendre et étendard — Gilles de Rais">
+<meta property="og:description" content="Gilles de Rais, onze années d’un homme. 吉尔·德·雷 —— 一个人的十一年。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0806'/%3E%3Cpath d='M16 4c3.2 5.4 6 7.6 6 11.4A6 6 0 0 1 10 15.4c0-2.1.9-3.4.9-3.4s1.1 2 2.1 2c0-4.2 1-7.6 3-10z' fill='%23c8a24a'/%3E%3Crect x='0' y='25' width='32' height='2' fill='%238d2020'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/vn.css">
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 场景层 -->
+    <canvas id="bg" width="1280" height="720"></canvas>
+    <div id="bg-wash"></div>
+
+    <!-- 立绘层 -->
+    <div id="chars">
+      <div class="slot" data-slot="left"><canvas width="460" height="720"></canvas><img alt=""></div>
+      <div class="slot" data-slot="center"><canvas width="460" height="720"></canvas><img alt=""></div>
+      <div class="slot" data-slot="right"><canvas width="460" height="720"></canvas><img alt=""></div>
+    </div>
+
+    <div id="flash"></div>
+
+    <!-- 章卡 -->
+    <div id="chapter-card"><div class="cc-line"></div><div class="cc-title"></div><div class="cc-sub"></div></div>
+
+    <!-- 史实标记 -->
+    <div id="tag"></div>
+
+    <!-- 对话框 -->
+    <div id="dialogue">
+      <div id="nametag"><span></span></div>
+      <div id="text"></div>
+      <div id="next-indicator">▼</div>
+      <div id="quickbar">
+        <button data-act="auto" data-i18n="quick.auto" data-i18n-title="quick.auto.title">Auto</button>
+        <button data-act="log" data-i18n="quick.log" data-i18n-title="quick.log.title">Journal</button>
+        <button data-act="save" data-i18n="quick.save" data-i18n-title="quick.save.title">Sauver</button>
+        <button data-act="menu" data-i18n="quick.menu" data-i18n-title="quick.menu.title">Menu</button>
+        <button data-act="lang" data-i18n="quick.lang" data-i18n-title="quick.lang.title">中文</button>
+      </div>
+    </div>
+
+    <!-- 选项 -->
+    <div id="choices"></div>
+
+    <!-- 标题画面 -->
+    <div id="title-screen">
+      <div class="title-fire"></div>
+      <h1 data-i18n="title.main">Cendre et étendard</h1>
+      <p class="sub" data-i18n="title.sub">Gilles de Rais — onze années d’un homme</p>
+      <div class="title-menu">
+        <button id="btn-start" data-i18n="menu.start">Commencer</button>
+        <button id="btn-continue" data-i18n="menu.continue">Reprendre</button>
+        <button id="btn-gallery" data-i18n="menu.endings">Les fins</button>
+        <button id="btn-note" data-i18n="menu.notes">Notes historiques</button>
+      </div>
+      <p class="warn" data-i18n="title.warn">Cette œuvre évoque la guerre, les exécutions et l’enlèvement d’enfants. Tout ce qui touche aux mineurs est traité en récit indirect et en blanc.</p>
+    </div>
+
+    <!-- 结局画面 -->
+    <div id="ending-screen">
+      <div class="end-inner">
+        <div class="end-kicker" data-i18n="end.kicker">ENDING</div>
+        <h2 id="end-title"></h2>
+        <p id="end-text"></p>
+        <div class="end-buttons">
+          <button id="btn-end-note" data-i18n="end.notes">Notes historiques</button>
+          <button id="btn-end-title" data-i18n="end.title">Retour au titre</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 回溯 -->
+    <div id="log-panel"><h3 data-i18n="log.head">Journal</h3><div id="log-list"></div><button id="btn-log-close" data-i18n="log.close">Fermer</button></div>
+
+    <!-- 菜单 -->
+    <div id="menu-panel">
+      <h3 data-i18n="menu.head">Menu</h3>
+      <div class="row"><label data-i18n="opt.speed">Vitesse du texte</label><input id="opt-speed" type="range" min="8" max="90" value="42"><span id="opt-speed-val">42</span></div>
+      <div class="row"><label data-i18n="opt.auto">Intervalle auto</label><input id="opt-auto" type="range" min="400" max="3200" step="100" value="1500"><span id="opt-auto-val">1500</span></div>
+      <div class="row"><label data-i18n="opt.vol">Volume</label><input id="opt-vol" type="range" min="0" max="100" value="55"><span id="opt-vol-val">55</span></div>
+      <div class="btns">
+        <button id="btn-save-slot" data-i18n="menu.save">Sauvegarder</button>
+        <button id="btn-load-slot" data-i18n="menu.load">Charger</button>
+        <button id="btn-toggle-bgm" data-i18n="menu.bgm">Musique on/off</button>
+        <button id="btn-lang-menu" data-i18n="menu.lang">Langue : français</button>
+        <button id="btn-to-title" data-i18n="menu.title">Retour au titre</button>
+        <button id="btn-menu-close" data-i18n="menu.back">Retour</button>
+      </div>
+    </div>
+
+    <!-- 史实注记 -->
+    <div id="note-panel">
+      <h3 data-i18n="note.head">Notes historiques</h3>
+      <div id="note-body"></div>
+      <button id="btn-note-close" data-i18n="note.close">Fermer</button>
+    </div>
+
+    <!-- 语言开关（始终可点） -->
+    <button id="btn-lang" data-i18n="quick.lang" data-i18n-title="quick.lang.title" title="Passer en chinois">中文</button>
+
+    <div id="toast"></div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/art.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/story/common.js"></script>
+<script src="js/story/act0.js"></script>
+<script src="js/story/act1.js"></script>
+<script src="js/story/act2.js"></script>
+<script src="js/story/act3.js"></script>
+<script src="js/story/act4.js"></script>
+<script src="js/story/route_clear.js"></script>
+<script src="js/story/route_damned.js"></script>
+<script src="js/story/endings.js"></script>
+<script src="js/boot.js"></script>
+<!-- 竖屏提示：仅手机竖屏可见（样式见 css/vn.css），文案在 js/i18n.js 的 rotate.hint -->
+<div id="rotate-hint" data-i18n="rotate.hint">Passez en paysage / 建议横屏</div>
+</body>
+</html>
