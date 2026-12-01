@@ -130,7 +130,8 @@ powershell -ExecutionPolicy Bypass -File tools\run_selftest.ps1
 
 ### 之后更新
 
-改完本地文件再跑一次 `tools\deploy.ps1`（或网页端重新上传改动过的文件），Pages 会自动重建。
+改完本地文件再发布一次：装了 git 就跑 `tools\deploy.ps1`，没装就
+`python tools\push_api.py D:\ghtoken.txt`（也可以网页端重新上传改动过的文件）。Pages 会自动重建。
 页面会被浏览器缓存约 10 分钟（`Cache-Control: max-age=600`），看不到新内容时强制刷新一次
 （剧情大改时可以给入口链接加个 `?v=2` 绕开缓存）。
 
