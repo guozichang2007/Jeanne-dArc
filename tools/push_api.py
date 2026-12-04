@@ -23,6 +23,8 @@ fine-grained token 需要的权限：
 
 注意：本脚本是「整份覆盖式发布」——远端分支会指向一个包含当前目录全部文件的提交，
 不是增量 diff。适合静态作品，不适合多人协作的代码仓库。
+与 `.gitignore` 对齐：`selftest_*`、`probe_*`、`tmp_selftest_*` 等验收临时产物
+（DOM 快照、报告、本地服务器日志）不会上传，免得它们被发布到 Pages 上。
 """
 
 import base64
@@ -38,7 +40,12 @@ DEFAULT_OWNER = "guozichang2007"
 DEFAULT_REPO = "Jeanne-dArc"
 DEFAULT_BRANCH = "main"
 SKIP_DIRS = {".git", "__pycache__", ".vscode", "node_modules"}
+SKIP_DIR_PREFIX = ("tmp_selftest_",)
 SKIP_SUFFIX = (".pyc", ".log", ".tmp")
+# 验收脚本的临时产物：DOM 快照、报告、服务器日志。与 .gitignore 保持一致，
+# 免得没有 git 的人用本脚本发布时把这些几 KB 的快照也推到 Pages 上。
+SKIP_NAMES = {"Thumbs.db", "desktop.ini"}
+SKIP_PREFIX = ("selftest_", "probe_")
 MAX_BLOB = 40 * 1024 * 1024
 
 
@@ -66,9 +73,13 @@ def call(token, method, path, payload=None):
 def collect(root):
     files = []
     for cur, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = sorted(d for d in dirs
+                         if d not in SKIP_DIRS
+                         and not d.startswith(SKIP_DIR_PREFIX))
         for name in sorted(names):
             if name.lower().endswith(SKIP_SUFFIX):
+                continue
+            if name in SKIP_NAMES or name.startswith(SKIP_PREFIX):
                 continue
             full = os.path.join(cur, name)
             if not os.path.isfile(full):

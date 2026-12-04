@@ -9,6 +9,9 @@
   console.error = function () { err('console.error: ' + Array.prototype.join.call(arguments, ' ')); ce.apply(console, arguments); };
 
   const policy = (location.hash || '#first').slice(1);
+  /* 棋局战斗：除 battle 策略外一律走自动模式（直接给满分），
+     这样其余策略不依赖界面，也能覆盖三场战斗的结算与分支。 */
+  window.__BATTLE_AUTO = policy === 'battle' ? null : 'best';
   const visited = [];
   const choicesMade = [];
   const notes = [];
@@ -120,12 +123,52 @@
     })();
   }
 
+  /* 战斗界面探针：跳进第一场战斗所在的场景，点着走到棋盘出现，
+     检查盘面、棋子、题面与「对话框让位」这些只有真界面才看得见的东西。 */
+  function battleProbe() {
+    const stage = document.getElementById('stage');
+    const check = (name, cond) => notes.push((cond ? 'PASS ' : 'FAIL ') + name);
+    let n = 0;
+
+    function inspect() {
+      const scr = document.getElementById('battle-screen');
+      const sqs = scr ? scr.querySelectorAll('.bt-sq') : [];
+      const pcs = scr ? scr.querySelectorAll('.bt-pc') : [];
+      check('战斗层出现', !!scr && scr.classList.contains('show'));
+      check('棋盘 64 格', sqs.length === 64);
+      check('棋子已渲染 ' + pcs.length, pcs.length > 10);
+      const pt = scr && scr.querySelector('.bt-ptitle');
+      check('题面有标题', !!pt && pt.textContent.length > 3);
+      check('对话框已让位', document.getElementById('dialogue').classList.contains('hidden'));
+      check('战斗名可用', !!(window.BATTLE && BATTLE.nameOf('blois')));
+      check('三场战斗已注册', !!(window.BATTLE && BATTLE.list().length === 3));
+      const bad = window.BATTLE ? BATTLE.selfCheck('blois').concat(BATTLE.selfCheck('compiegne'), BATTLE.selfCheck('rouen')) : ['BATTLE 缺失'];
+      check('题面自检 ' + bad.join(' ; '), bad.length === 0);
+      finish(notes.some(x => x.indexOf('FAIL') === 0) ? 'BATTLE_FAIL' : 'BATTLE_UI_OK');
+    }
+
+    function adv() {
+      if (window.BATTLE && BATTLE.isOpen()) { inspect(); return; }
+      if (n++ > 600) { finish('BATTLE_STUCK'); return; }
+      const choices = document.getElementById('choices');
+      const card = document.getElementById('chapter-card');
+      try {
+        if (choices.classList.contains('show')) pick(choices);
+        else if (card.classList.contains('show')) card.click();
+        else stage.click();
+      } catch (e) { err('battle: ' + e.message); finish('BATTLE_THROW'); return; }
+      setTimeout(adv, 8);
+    }
+    adv();
+  }
+
   window.addEventListener('load', function () {
     setTimeout(function () {
       try {
         const VN = window.VN;
         if (!VN) { finish('BOOT_FAIL'); return; }
         VN.newGame();
+        if (policy === 'battle') { VN.jump('orleans_1'); battleProbe(); return; }
         if (policy === 'ui') { uiProbe(); return; }
         // 探针模式：直接跳到指定场景，验证单条收尾线
         if (policy === 'confession') VN.jump('route_damned_pre');

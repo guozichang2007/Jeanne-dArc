@@ -370,3 +370,96 @@ html[data-lang="zh"] #toast{letter-spacing:.06em}
   #rotate-hint{display:block}
 }
 html[data-lang="zh"] #rotate-hint{letter-spacing:.10em}
+
+/* ==========================================================
+   棋局战斗（js/battle.js）：8×8 盘面 + 题面面板
+   ========================================================== */
+#battle-screen{
+  position:absolute;inset:0;z-index:60;display:none;flex-direction:column;
+  padding:28px 44px 24px;
+  background:radial-gradient(ellipse at 50% 38%,#151009 0%,#070605 74%);
+}
+#battle-screen.show{display:flex;animation:btIn .4s ease-out}
+@keyframes btIn{from{opacity:0}to{opacity:1}}
+
+.bt-head{text-align:center;flex:0 0 auto}
+.bt-kicker{font-size:11.5px;letter-spacing:.34em;color:#8f7d4d;text-transform:uppercase}
+.bt-title{font-size:27px;letter-spacing:.12em;color:#e2d3ae;margin-top:7px;line-height:1.25}
+.bt-sub{font-size:13.5px;color:#9a8f7c;letter-spacing:.05em;margin-top:6px;font-style:italic}
+.bt-pips{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.bt-pip{display:block;width:36px;height:3px;background:rgba(200,162,74,.16)}
+.bt-pip.now{background:rgba(200,162,74,.46)}
+.bt-pip.hit{background:var(--gold)}
+.bt-pip.miss{background:#5a1b1b}
+
+.bt-body{flex:1;display:flex;align-items:center;justify-content:center;gap:38px;min-height:0;margin-top:16px}
+
+.bt-board{
+  width:512px;height:512px;flex:0 0 auto;
+  display:grid;grid-template-columns:repeat(8,64px);grid-template-rows:repeat(8,64px);
+  box-shadow:0 0 0 1px rgba(200,162,74,.3),0 20px 52px rgba(0,0,0,.72);
+}
+.bt-sq{position:relative;display:flex;align-items:center;justify-content:center;transition:background .14s}
+.bt-sq.lt{background:#cdbfa1}
+.bt-sq.dk{background:#6b5b46}
+.bt-pc{
+  font-size:46px;line-height:1;pointer-events:none;
+  font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2",serif;
+}
+.bt-pc.w{
+  color:#faf5e7;
+  text-shadow:0 0 1px #241a10,1px 1px 0 #241a10,-1px 1px 0 #241a10,1px -1px 0 #241a10,-1px -1px 0 #241a10;
+}
+.bt-pc.b{color:#171310;text-shadow:0 1px 0 rgba(255,255,255,.16)}
+
+.bt-sq.sel{background:#a1803f;box-shadow:inset 0 0 0 2px rgba(255,243,213,.7)}
+.bt-sq.hint::after{
+  content:'';position:absolute;width:15px;height:15px;border-radius:50%;
+  background:rgba(36,26,16,.44);
+}
+.bt-sq.tgt{box-shadow:inset 0 0 0 4px rgba(141,32,32,.6)}
+.bt-sq.tgt::after{
+  content:'';position:absolute;inset:0;border-radius:50%;margin:auto;
+  width:54%;height:54%;border:2px solid rgba(141,32,32,.5);
+}
+.bt-sq.good{box-shadow:inset 0 0 0 4px rgba(200,162,74,.95)}
+.bt-sq.bad{box-shadow:inset 0 0 0 4px rgba(146,36,36,.9)}
+
+.bt-panel{
+  width:552px;height:512px;flex:0 0 auto;display:flex;flex-direction:column;
+  padding:24px 28px 20px;background:var(--panel);
+  border:1px solid rgba(200,162,74,.22);
+}
+.bt-round{font-size:11.5px;letter-spacing:.22em;color:#8f7d4d;text-transform:uppercase}
+.bt-ptitle{font-size:22px;color:#e6d9b8;margin-top:10px;letter-spacing:.03em;line-height:1.32}
+.bt-src{font-size:12.5px;color:#8d8271;font-style:italic;margin-top:8px;line-height:1.55}
+.bt-ask{margin-top:15px;font-size:15px;color:#cfc4ad;line-height:1.7;letter-spacing:.03em}
+.bt-msg{
+  margin-top:auto;padding-top:16px;border-top:1px solid rgba(200,162,74,.14);
+  font-size:14.5px;line-height:1.88;color:#b6ac99;
+  max-height:236px;overflow-y:auto;
+}
+.bt-msg.ok{color:#dccb9c}
+.bt-msg.no{color:#cb9f8d}
+.bt-msg::-webkit-scrollbar{width:5px}
+.bt-msg::-webkit-scrollbar-thumb{background:rgba(200,162,74,.28)}
+.bt-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;min-height:40px}
+.bt-legend{font-size:12px;letter-spacing:.1em;color:#8d8271}
+.bt-btn{
+  background:none;border:1px solid rgba(200,162,74,.44);color:#e3d6b5;
+  font-family:var(--ui-serif);font-size:14px;letter-spacing:.12em;
+  padding:10px 24px;cursor:pointer;transition:.2s;margin-left:auto;
+}
+.bt-btn:hover{border-color:var(--gold);color:#fff3d6;background:rgba(200,162,74,.1)}
+.bt-btn.hidden{display:none}
+
+html[data-lang="zh"] .bt-kicker{letter-spacing:.30em}
+html[data-lang="zh"] .bt-title{font-size:25px;letter-spacing:.16em}
+html[data-lang="zh"] .bt-sub{font-style:normal;letter-spacing:.08em}
+html[data-lang="zh"] .bt-round{letter-spacing:.20em}
+html[data-lang="zh"] .bt-ptitle{font-size:21px;letter-spacing:.08em}
+html[data-lang="zh"] .bt-src{font-style:normal;letter-spacing:.04em}
+html[data-lang="zh"] .bt-ask{line-height:1.9}
+html[data-lang="zh"] .bt-msg{font-size:14px;line-height:2.02;letter-spacing:.02em}
+html[data-lang="zh"] .bt-legend{letter-spacing:.14em}
+html[data-lang="zh"] .bt-btn{letter-spacing:.16em}

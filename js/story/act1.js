@@ -19,6 +19,28 @@ S('orleans_1', {
     P('lahire', 'Et alors ?', '那么呢？'),
     G('La moitié.', '一半。'),
     P('lahire', '… Alors attendons le vent.', '……那就等风吧。'),
+    N('La nuit tomba sur le convoi. Le vent mollit tout à fait, les voiles pendirent le long des mâts. Un canonnier tira de sa besace un échiquier de cuir et des pièces taillées au couteau ; dans cette armée, on jouait pour ne pas penser aux chevaux qu’on avait mangés à Orléans.', '夜色落在粮队上。风彻底息了，帆软软地垂在桅杆上。一个炮手从背囊里掏出一副皮棋盘，棋子是小刀削的；在这支军队里，人下棋是为了不去想奥尔良城里那些被吃掉的马。'),
+    P('lahire', 'Monseigneur, trois fins de partie. Elles ne viennent pas de moi.', '大人，三个残局。不是我摆的。'),
+    G('D’où viennent-elles ?', '哪儿来的？'),
+    P('lahire', 'D’un homme qui tenait un café à Paris, et d’un autre qui est mort dans une chambre à Londres. Il paraît qu’on les montre encore dans les écoles.', '一个是在巴黎开咖啡馆的人摆的，另一个死在伦敦一间屋子里。听说学塾里还在拿它们教人。'),
+    N('Trois positions, trois fois le trait aux blancs. « Un coup », dit-il. « Il n’y a jamais qu’un coup. »', '三个局面，三次轮到白方。「一步。」他说，「永远只有一步。」'),
+    BAT('blois'),
+    IF(st => (st.flags.chess_blois || 0) === 3, [
+      N('Il rangea les pièces dans un chiffon sans rien dire. Puis : « En vingt-deux ans, je n’ai vu personne les faire toutes. »', '他用一块布把棋子收起来，什么也没说。然后开口：「二十二年里，我没见过谁全做出来。」'),
+      P('lahire', 'Vous avez la main d’un homme qui ne perd pas. Ça se voit tout de suite, et ça ne se pardonne pas.', '您有一双不会输的手。一眼就看得出来，而且没人会原谅。'),
+      N('Il avait raison sur les deux points. Le second m’a coûté plus cher que le premier.', '他两点都说对了。第二点比第一点更费我的钱。')
+    ], [
+      IF(st => (st.flags.chess_blois || 0) >= 2, [
+        P('lahire', 'Il en manque une.', '差一个。'),
+        G('Je sais laquelle.', '我知道是哪个。'),
+        P('lahire', 'Alors vous savez aussi pourquoi. C’est ça qui compte, monseigneur, et pas le compte des pièces.', '那您也知道是为什么。要紧的是这个，大人，不是棋子的数目。')
+      ], [
+        P('lahire', 'Monseigneur, vous n’avez pas regardé l’échiquier. Vous regardiez la grève.', '大人，您没看棋盘。您在看河滩。'),
+        G('…', '……'),
+        P('lahire', 'Ce n’est pas un reproche. C’est un renseignement : ça se verra, un jour, sur un champ de bataille.', '我不是在责备。我是在告诉您一件事：总有一天，这在战场上会被人看见。'),
+        N('Il remit l’échiquier dans sa besace. Il n’en reparla plus de toute la campagne.', '他把棋盘收回背囊。整个战役期间，他再没提过这件事。')
+      ])
+    ]),
     FX('wind'),
     N('Et le vent tourna.', '风转了。'),
     N('Pas peu à peu. D’un coup — comme si quelqu’un, très loin, avait tourné un gond. Les voiles se gonflèrent d’un seul mouvement, les bateliers sautèrent debout, les cordes tombèrent dans l’eau.', '不是渐渐转。是一下子——仿佛很远的地方有人拧动了门轴。帆一齐鼓满，船夫一齐跳起来，缆绳落进水里。'),

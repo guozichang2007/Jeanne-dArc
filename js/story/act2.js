@@ -15,6 +15,24 @@ S('compiegne_1', {
     G('Je l’ai retenue une fois. Elle m’en a voulu trois jours ; elle ne m’a reparlé que le quatrième.', '我拦过她一次。她怨了我三天；第四天才跟我说话。'),
     P('lahire', '…', '……'),
     N('J’étais sur la rive est. Trois cents hommes avec moi, à l’autre bout du pont : c’était la condition du conseil. Elle sortait, je gardais la retraite.', '我在东岸。三百人跟着我，守在桥的另一头：这是军议的条件。她出城，我守退路。'),
+    N('On attendait. L’eau montait et descendait contre les piles ; les hommes dormaient assis, l’épée entre les genoux. La Hire posa son échiquier sur un tambour et le couvrit d’un pan de manteau.', '我们在等。河水在桥桩上一涨一落；士兵坐着睡，剑夹在膝间。拉伊尔把棋盘架在一面鼓上，用一角斗篷遮住。'),
+    P('lahire', 'Trois façons de passer une rivière, monseigneur. Il y aura bien un jour où ce sera une vraie rivière.', '三条过河的办法，大人。总有一天，河会是真的河。'),
+    G('« Un jour » ne coûte rien.', '「总有一天」不花什么钱。'),
+    P('lahire', 'Justement. C’est maintenant qu’on paie.', '正是这话。要付钱，是现在。'),
+    BAT('compiegne'),
+    IF(st => (st.flags.chess_compiegne || 0) === 3, [
+      N('Il ramassa les pièces une à une. « Dans les trois que je vous ai montrées, il n’y a pas de troisième solution », dit-il. « Dans la vraie, il y en a toujours une. Il faudra la trouver tout à l’heure. »', '他把棋子一颗颗捡起来。「我给您摆的三个里，没有第三条解法。」他说，「真的那条里，总有第三条。等一会儿您得把它找出来。」'),
+      P('lahire', 'Moi, je ne sais que prendre le pont.', '我只会夺桥。')
+    ], [
+      IF(st => (st.flags.chess_compiegne || 0) >= 2, [
+        N('Il compta sur ses doigts. « Deux. Vous voyez les combinaisons, monseigneur. Vous ne voyez pas encore la fin, mais vous voyez les combinaisons. »', '他在手指上数：「两个。您看得见组合，大人。您还看不见结局，但您看得见组合。」')
+      ], [
+        P('lahire', 'Vous avez joué trop vite.', '您下得太快了。'),
+        G('Il fallait décider vite.', '得快。'),
+        P('lahire', 'Non. Il fallait décider juste. Ce n’est pas la même dépense.', '不对。得快而准。这两种花费不是一回事。'),
+        N('Il ne rangea pas l’échiquier. Il le laissa sur le tambour, les pièces en désordre, et alla voir les chevaux.', '他没有收棋盘，就那么乱着留在鼓上，去看马了。')
+      ])
+    ]),
     N('Un instant avant le jour, elle sortit. On distinguait mal l’étendard dans la nuit ; on voyait seulement une tache blanche qui bougeait.', '天亮前一刻，她出城了。夜色里看不清旗，只看得见一团白在动。'),
     BG('compiegne_rain'),
     N('La pluie tomba après sa sortie.', '她出城之后，下起雨来。'),
@@ -41,6 +59,18 @@ S('compiegne_1', {
           G('…', '……'),
           P('lahire', 'Monseigneur, replions-nous. Insister, c’est mourir.', '大人，收兵吧。再往前就是送死。'),
           N('Nous revînmes. Quatre-vingt-onze morts. Le lendemain matin, le tablier fut baissé de nouveau, comme si rien n’était arrivé.', '我们退了回来。死了九十一人。第二天早上，吊桥又放了下来，仿佛什么都没发生过。')
+        ]
+      },
+      {
+        t: '« Le gué, mais dix hommes seulement : le reste tient le pont. »', z: '「走浅滩，但只给十个人；其余守桥。」', light: 2, flag: 'split_force',
+        show: st => (st.flags.chess_compiegne || 0) === 3,
+        reply: [
+          G('Dix hommes au gué. Le reste avec moi, sur le pont.', '十个人去浅滩。其余跟我守桥。'),
+          P('lahire', 'Aux échecs, on ne joue qu’un coup à la fois.', '下棋一次只能走一步。'),
+          G('Alors jouons-le bien.', '那就把它走好。'),
+          N('Les dix passèrent à gué dans la nuit. Ils touchèrent l’autre rive au moment où les Anglais sortaient du bois ; ils tirèrent, ils crièrent, ils ne firent rien du tout.', '那十个人夜里过了浅滩。他们到对岸时，英国人正从林子出来；他们开枪、喊，什么也没做成。'),
+          N('Le gué, lui, était bon. On me le dit plus tard : trois cents hommes l’auraient passé. Ce n’était pas le gué qui manquait, c’étaient les hommes — et mes hommes étaient déjà de l’autre côté de la rivière, à quarante pas.', '浅滩本身是好的。后来有人告诉我：三百人也过得去。缺的不是浅滩，是人；而我的人已经在河对面，离我四十步。'),
+          N('J’avais calculé deux coups dans une partie où l’on n’en joue qu’un. C’est une faute de joueur, et il n’y a pas de carte au monde où elle se voie.', '我在只能走一步的棋里算了两步。这是棋手的错，而世上没有一张地图能把它画出来。')
         ]
       },
       {
@@ -180,6 +210,25 @@ S('rouen_1', {
     N('La nuit du 23 mai, le capitaine fut muté. On le remplaça par un homme venu de Normandie, qui ne nous connaissait pas.', '五月二十三日夜，队长被调走了。换上一个诺曼底来的人，他不认识我们。'),
     N('Les Anglais doublèrent la garde, au motif d’« empêcher l’hérétique de fuir ».', '英国人加了一倍的岗哨，理由是要「防异端逃跑」。'),
     N('J’avais deux cents hommes, soixante chevaux, quatre bateaux. J’avais tout. Je n’avais rien.', '我有两百人、六十匹马、四条船。我什么都有。我什么也没有。'),
+    N('Cette nuit-là, je ne dormis pas. La Hire monta avec l’échiquier et le posa par terre entre nous deux, sans un mot.', '那一夜我没睡。拉伊尔带着棋盘上来，一声不响地放在我们中间的地上。'),
+    P('lahire', 'Il y a un homme en bas qui parle trop. Ça ne m’empêche pas de dormir ; ça m’empêche de compter.', '楼下有个人话太多。这不妨碍我睡，妨碍我算。'),
+    G('Alors comptez avec moi.', '那就跟我一起算。'),
+    P('lahire', 'Je ne sais pas compter, monseigneur. Je sais regarder. Montrez-moi trois fins, je vous dirai laquelle ressemble à demain.', '我不会算，大人。我会看。您给我摆三个残局，我告诉您哪一个像明天。'),
+    BAT('rouen'),
+    IF(st => (st.flags.chess_rouen || 0) === 3, [
+      P('lahire', 'La troisième ressemble à demain.', '第三个像明天。'),
+      G('Elle ressemble à demain parce qu’on y donne tout.', '它像明天，是因为在那里得把什么都送掉。'),
+      P('lahire', 'Oui.', '是。'),
+      N('Il dit cela sans baisser la voix, comme on constate le temps qu’il fait.', '他说这话没有压低嗓音，像在说天气。')
+    ], [
+      IF(st => (st.flags.chess_rouen || 0) >= 2, [
+        P('lahire', 'La deuxième ressemble à demain. La première, non : dans la première, on gagne.', '第二个像明天。第一个不像：第一个里，人赢了。')
+      ], [
+        P('lahire', 'Aucune ne ressemble à demain.', '没有一个像明天。'),
+        G('Pourquoi ?', '为什么？'),
+        P('lahire', 'Parce que dans vos trois fins, on sait où sont les pièces.', '因为在您这三个残局里，人知道子在哪里。')
+      ])
+    ]),
     CH('Le 24 mai au matin, on la mènera dans la rue.', '五月二十四日早上，她会被押到街上。', [
       {
         t: '« L’assaut. Aujourd’hui même. »', z: '「强攻。就在今天。」', light: 3, flag: 'assault_rouen',
@@ -196,6 +245,19 @@ S('rouen_1', {
           N('J’ai pensé ensuite : si j’avais chargé à cet instant, serait-elle partie avec moi ?', '后来我想：要是我在那一刻冲上去，她会不会跟我走？'),
           N('J’ai pensé aussi : si j’avais vraiment chargé, peut-être n’aurait-elle pas eu le temps d’abjurer, et on l’aurait tuée sur place.', '我又想：要是我真冲了，也许她来不及弃罪，当场就被杀了。'),
           N('Ces deux pensées, je les ai alternées pendant onze ans.', '这两个念头，我轮流想了十一年。')
+        ]
+      },
+      {
+        t: '« La troisième solution : la maison où ils la logent. Ni la rue, ni le bûcher. »', z: '「第三种解法：关她的那间屋子。不是街上，也不是火堆。」', light: 2, flag: 'third_move',
+        show: st => ((st.flags.chess_blois || 0) + (st.flags.chess_compiegne || 0)) >= 5,
+        reply: [
+          G('Ni la rue, ni le bûcher. La maison.', '不是街上，也不是火堆。是那间屋子。'),
+          P('lahire', 'Il y a douze hommes dedans.', '里面有十二个人。'),
+          G('Deux suffisent, si la porte s’ouvre de l’intérieur.', '只要门从里面开，两个人就够。'),
+          N('J’achetai le maçon, puis le porteur d’eau, puis un garçon de cuisine. Ce sont les gens qu’on n’achète pas qui coûtent cher ; ceux-là me coûtèrent dix livres.', '我买通了石匠，再买通挑水的，又买通厨下一个杂役。难买的人才贵；这三个人只花了我十利弗尔。'),
+          N('Dans la nuit du 23, deux des miens furent dans la cour. Au matin ils n’y étaient plus : les Anglais relevèrent les sentinelles à la troisième heure, et les nouvelles ne connaissaient personne.', '二十三日的夜里，我有两个人在院子里。天亮时他们不在了：英国人在三更换了岗，新来的人谁也不认识。'),
+          N('On les pendit le 25, deux jours après. Elle apprit leurs noms en prison, par une femme de service, et elle fit dire qu’on priât pour eux.', '二十五日，也就是两天之后，他们被绞死了。她在狱里从一个帮佣的女人那里知道了他们的名字，还让人传话说，替他们祈祷。'),
+          N('Il y avait donc une troisième solution. Elle était juste, et elle ne suffisait pas. Aux échecs, on n’a que des pièces qui obéissent.', '所以确实有第三种解法。它是对的，只是不够。棋盘上的子，都是听话的。')
         ]
       },
       {
@@ -290,6 +352,13 @@ S('rouen_2', {
     P('lahire', 'Hmm.', '嗯。'),
     G('J’ai toujours bien su compter, n’est-ce pas ?', '我一向很会算，是不是？'),
     P('lahire', '… Oui.', '……是。'),
+    IF(st => (st.flags.chess_total || 0) >= 7, [
+      N('Sur le quai, plus tard, je pensai à l’échiquier de cuir et aux neuf fins de partie. Je les avais toutes trouvées. Trouver ne sert à rien : il faut que la main soit sur l’échiquier, et la mienne n’y était pas.', '后来在河岸上，我想到那副皮棋盘和那九个残局。我全都找出来了。找出来没有用：手得落在棋盘上，而我的手没有落在那里。')
+    ], [
+      IF(st => (st.flags.chess_total || 0) <= 2, [
+        N('Sur le quai, plus tard, je pensai à l’échiquier de cuir. Neuf positions, et je n’en avais presque rien vu. Ce jour-là non plus, je n’avais rien vu : j’avais vu un compte.', '后来在河岸上，我想到那副皮棋盘。九个局面，我几乎什么都没看出来。这一天我也什么都没看出来：我看见的是一笔账。')
+      ], [])
+    ]),
     G('Alors dites-moi : aujourd’hui, j’ai bien compté ou mal compté ?', '那您告诉我：今天这一笔，我算对了，还是算错了？'),
     P('lahire', '…', '……'),
     P('lahire', 'Monseigneur, il y a des comptes qui ne se font pas comme ça.', '大人，有些账不是这么算的。'),

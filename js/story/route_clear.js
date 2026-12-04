@@ -180,6 +180,15 @@ S('route_clear_coda', {
     N('Car la pièce la plus importante n’a jamais été dans les archives.', '因为最重要的那一页，从来不在档案里。'),
     N('Pourquoi un homme devient ce qu’il devient, cela, les archives ne le notent pas.', '一个人为什么变成他变成的样子，这一点，档案不记。'),
     N('Les archives ne notent que : ce qu’il a dit, ce que d’autres ont dit, qui a signé.', '档案只记：他说了什么，别人说了什么，谁签了字。'),
+    /* 三场棋局的分数（flags.chess_total，满 9）在这里收一句：手在棋盘上，人不在 */
+    IF(st => (st.flags.chess_total || 0) >= 7, [
+      N('Elles ne notent pas non plus, dans aucune marge, qu’à Blois, à Compiègne et à Rouen un homme posa trois fois dix pièces sur un tambour et me dit : un coup, il n’y a jamais qu’un coup.', '卷宗的任何边角里也没有记：在布卢瓦、在贡比涅、在鲁昂，有个人三次把十来个棋子摆在鼓面上，对我说：一步，永远只有一步。'),
+      N('Je trouvai le coup chaque fois. On ne m’a pas condamné pour cela, et cela ne m’a rien épargné : il aurait fallu qu’une autre main fût sur l’échiquier.', '每一次我都找到了那一步。没有人因此赦我，这也没有替我免掉什么：该落在棋盘上的得是另一只手。')
+    ], [
+      IF(st => (st.flags.chess_total || 0) <= 2, [
+        N('Elles ne notent pas non plus qu’un homme, certaines nuits, alignait dix pièces de bois et attendait. Je regardais la grève, le gué, la porte — jamais l’échiquier.', '卷宗也不记：有些夜里，有人摆好十来个木棋子，等着我。我看的是河滩、是浅滩、是那扇门——从没看棋盘。')
+      ], [])
+    ]),
     N('Quant à ce qui s’est passé cette nuit-là dans la chapelle —', '至于那一夜在礼拜堂里发生了什么——'),
     N('C’est la seule chose de ma vie que je n’aie jamais dite.', '那是我一生中唯一从未说出的事。'),
     N('Je ne compte pas l’écrire.', '我不打算写下来。'),

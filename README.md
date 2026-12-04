@@ -43,6 +43,7 @@ python -m http.server 8080
 index.html              页面骨架（画布、对话框、选项、面板、结局屏）
 css/vn.css              全部样式与动画（呼吸、说话高亮、章节卡、闪白）
 js/art.js               程序化绘制的 24 个背景（canvas 2D，无图片资源）
+js/battle.js            三场棋局战斗（迷你国象内核 + 九道一步杀名局 + 界面）
 js/engine.js            执行器：剧本解释、打字机、选项、存档、回溯、结局
 js/boot.js              启动自检：缺失的场景 id / 结局 id 会在控制台报出来
 js/story/common.js      角色表 CHARS 与剧本 DSL（N / P / G / J / CH / IF / END …）
@@ -79,10 +80,35 @@ chapel_last --(flag: did_it)--> route_damned_pre   或   route_clear_pre
 
 四个结局都单独存放在 `window.ENDINGS` 里（与场景表分开），`END('end_x')` 查的是它。
 
+## 棋局战斗
+
+三处剧情节点插入一场棋局（`BAT('blois')` / `BAT('compiegne')` / `BAT('rouen')`），
+每场三道「一步将杀」题，全部取自真实对局或古谱，FEN 与答案由 `tools/check_chess.py` 复核为**唯一解**。
+
+| 场次 | 位置 | 题面 |
+| --- | --- | --- |
+| `blois` | 第二幕 · 奥尔良（拉伊尔摆棋的夜晚） | 波莱里奥 1590、达米亚诺 1512、莱加尔 1750 |
+| `compiegne` | 第三幕 · 贡比涅（出城前守东岸） | 菲利多尔 1749、阿拉伯杀法、莫菲 1858 |
+| `rouen` | 第三幕 · 鲁昂（劫狱前夜） | 雷蒂 1910、安德森 1851、安德森 1852 |
+
+玩家只走一步，引擎判合法性与将杀，**任一条一步杀都算对**（不与 SAN 字符串比对）；
+每场按对题数记 0–3 分，结算时写入 `flags.chess_<id>` 并累加到 `flags.chess_total`（满 9）。
+剧本用 `IF(st => (st.flags.chess_blois || 0) === 3, [...], [...])` 取用：
+高分多出几句拉伊尔的评语，并解锁该场剧情的额外选项（`show: st => ...`）。
+三处已接入的分支：贡比涅「只带十人守浅滩」的选项要 `chess_compiegne === 3`；
+鲁昂「第三条解法：他们安置她的那所房子」要 `chess_blois + chess_compiegne >= 5`；
+清白的尾声（`route_clear_coda`）按 `chess_total` 分高低两段收束棋局这条线（`>= 7` / `<= 2`）。
+
+`js/battle.js` 里是自带的迷你内核（`parseFen` / `gen` / `attacked` / `inCheck` / `legal` / `isMate`），
+题面的易位权全为 `-`，所以内核故意不实现易位与吃过路兵。`BATTLE.selfCheck(id)` 会在控制台
+报出任何「不是唯一一步杀」或「标注答案不在解集里」的题面；自测时通过 `window.__BATTLE_AUTO`
+（`'best'` / `'worst'`）跳过界面直接给分，`#battle` 策略则走真实界面并检查盘面是否画出来。
+
 ## 校验工具
 
 ```powershell
 python tools/check_story.py      # 括号/字符串词法、场景重复定义、跳转目标、说话人 id、死胡同场景
+python tools/check_chess.py      # 九道棋题的 FEN 是否都只有一个「一步杀」，且与标注答案一致
 python tools/check_bg.py         # 剧本用到的 bg 是否都在 art.js 里画了
 python tools/check_chars.py      # 剧本用到的角色 id、CHARS 里的 sprite 是否都在 art.js 的 PAL/SPEC 里
 powershell -ExecutionPolicy Bypass -File tools\run_selftest.ps1
@@ -97,10 +123,28 @@ powershell -ExecutionPolicy Bypass -File tools\run_selftest.ps1
 | `#last` | 每处都选最后一项（偏「暗」） | `end_bluebeard` |
 | `#confession` | 直接跳到审判，选「是我做的」 | `end_confession` |
 | `#ash` | 直接跳到清白的尾声，分数为 0 | `end_ash` |
+| `#battle` | 跳到奥尔良，点到棋盘出现，检查盘面/棋子/题面/自检 | `BATTLE_UI_OK` |
 | `#ui` | 推进 50 句后测存档/读档/回溯/菜单/注记/重开 | `UI_OK` |
+
+除 `#battle` 外的策略都会把 `window.__BATTLE_AUTO` 设为 `'best'`，三场战斗不弹界面、直接满分，
+这样路线与结局的验收不依赖下棋；`#battle` 才真的走一遍界面。
 
 退出码 0 表示全部通过。也可以手动在浏览器打开 `tools/selftest.html`，
 结果会写在页面底部 `#result` 里。
+
+### 跑不动的时候
+
+`run_selftest.ps1` 每次都自己起一个干净的 `python -m http.server`：先清掉上一次残留的服务器进程
+和本脚本留下的无头 Edge（配置目录建在 `%TEMP%\tmp_selftest_*`，不往仓库里丢上千个小文件），
+把服务器日志写到 `selftest_server.log` / `selftest_server.err.txt`。无头 Edge 的启动最容易卡在
+「第一次运行的联网杂事」上（组件更新、变体种子、同步…），所以启动参数里把这批后台任务全关了
+（`--no-first-run`、`--disable-background-networking`、`--disable-component-update` …）；
+即便如此它还是偶尔不产出 DOM 或干脆卡住，所以每一例最多试 3 次，单次渲染 150 秒不退出会被
+看门狗杀掉换一个干净配置目录重来，报告里会多出一行 `watchdog: 150s 未退出，已杀掉重试`。
+
+排查时看根目录的 `selftest_<策略>.html`（那一次的 DOM 快照）和 `selftest_<策略>.err.txt`；
+它们和 `selftest_report.txt`、`selftest_server.*` 都在 `.gitignore` 里，`tools/push_api.py`
+发布时也会跳过同一批文件与 `tmp_selftest_*` 目录，不会被发布到 Pages。
 
 ## 部署到 GitHub Pages
 

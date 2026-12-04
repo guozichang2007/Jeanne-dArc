@@ -8,6 +8,7 @@
      TAG('法语','中文')         史实条
      CHAP('法语标题','中文标题','法语副题','中文副题','下一幕')
      CH('法语提问','中文提问', [ { t:'法语选项', z:'中文选项', … } ])
+     BAT('战名')                 棋局战斗：三道一步杀，按对题数记 0–3 分
    引擎按当前语言取用其中一份；缺中文时自动回落到法语。
    ========================================================== */
 const SCENES = {};
@@ -52,6 +53,8 @@ const SET = fn => ({ op: 'set', fn });
 const GO  = scene => ({ op: 'goto', scene });
 const BRANCH = (test, a, b) => ({ op: 'branch', test, a, b });
 const END = id => ({ op: 'end', id });
+/* 棋局战斗：id 见 js/battle.js；结束后分数写入 flags.chess_<id> 与 flags.chess_total */
+const BAT = id => ({ op: 'battle', id });
 
 const S = (id, data) => { SCENES[id] = { bg: data.bg, chars: data.chars, ops: data.ops }; return SCENES[id]; };
 

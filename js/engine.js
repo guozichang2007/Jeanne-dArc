@@ -291,6 +291,11 @@ const VN = (function () {
           if (typeof op.fn === 'function') op.fn(st);
           break;
 
+        case 'battle':
+          f.ip++;
+          showBattle(op);
+          return;
+
         case 'if': {
           const k = f.ip;
           f.ip++;
@@ -386,6 +391,30 @@ const VN = (function () {
 
   function score() { return st.light - st.dark; }
 
+  /* ---------------- 战斗：一局棋 ---------------- */
+  /* 结束后把分数写进 flags.chess_<id>（0–3），并累加到 flags.chess_total；
+     剧本用 IF 读这两个数决定后文，用 LET 做别的记账。 */
+  function showBattle(op) {
+    const settle = function (res) {
+      const sc = (res && typeof res.score === 'number') ? res.score : 0;
+      waitingChoice = false;
+      el.dialogue.classList.remove('hidden');
+      st.flags['chess_' + op.id] = sc;
+      st.flags.chess_total = (st.flags.chess_total || 0) + sc;
+      const name = (window.BATTLE && BATTLE.nameOf) ? BATTLE.nameOf(op.id) : op.id;
+      st.history.push({ who: '—', text: '▸ ' + name + ' · ' + sc + '/3', zh: '▸ ' + name + ' · ' + sc + '/3' });
+      toast(name + ' · ' + sc + '/3');
+      step();
+    };
+    if (!window.BATTLE) { settle({ score: 0 }); return; }
+    waitingChoice = true;
+    clearTimeout(autoTimer);
+    if (typing) { typing.skip(); }
+    el.next.classList.remove('show');
+    el.dialogue.classList.add('hidden');
+    BATTLE.start(op.id, settle);
+  }
+
   /* ---------------- 演出 ---------------- */
   function doFx(name) {
     if (!name) return;
@@ -479,6 +508,7 @@ const VN = (function () {
     I18N.applyStatic();
     const qb = el.dialogue.querySelector('[data-act="lang"]');
     if (qb) qb.textContent = I18N.ui('quick.lang');
+    if (window.BATTLE && BATTLE.isOpen()) { BATTLE.redraw(); return; }
 
     if (el.ending.classList.contains('show') && st.ended) { showEnding(st.ended); return; }
     if (lastTag && el.tag.classList.contains('show')) el.tag.textContent = I18N.t(lastTag.text, lastTag.zh);
@@ -504,6 +534,7 @@ const VN = (function () {
   }
 
   function newGame() {
+    if (window.BATTLE) BATTLE.close();
     st.light = 0; st.dark = 0; st.flags = {}; st.route = null; st.history = []; st.ended = null;
     waitingChoice = false; typingDone = false;
     el.choices.classList.remove('show');
@@ -518,6 +549,7 @@ const VN = (function () {
   /* ---------------- 键盘 / 点击 ---------------- */
   function bindInput() {
     el.stage.addEventListener('click', e => {
+      if (e.target.closest('#battle-screen')) return;
       if (e.target.closest('#choices') || e.target.closest('#quickbar') ||
         e.target.closest('#log-panel') || e.target.closest('#menu-panel') ||
         e.target.closest('#note-panel') || e.target.closest('#title-screen') ||
@@ -527,6 +559,10 @@ const VN = (function () {
     });
 
     document.addEventListener('keydown', e => {
+      if (window.BATTLE && BATTLE.isOpen()) {
+        if (e.key === 'l' || e.key === 'L') switchLang();
+        return;
+      }
       const overlays = [el.log, el.menu, el.note];
       const openOverlay = overlays.filter(o => o.classList.contains('show'));
       if (e.key === 'Escape') {
@@ -586,6 +622,7 @@ const VN = (function () {
       toast(I18N.ui(opts.bgm ? 'toast.bgm_on' : 'toast.bgm_off'));
     });
     on('btn-to-title', () => {
+      if (window.BATTLE) BATTLE.close();
       el.menu.classList.remove('show');
       el.log.classList.remove('show');
       el.note.classList.remove('show');
